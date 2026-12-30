@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Word Trail — Morpheme Adventure</title>
+<style>
+:root{--navy:#0b2545;--blue:#145da0;--teal:#00a896;--gold:#ffb703;--cream:#fffaf0;--ink:#183044;--muted:#61758a;--white:#fff;--green:#218c5b;--red:#c44536}
+*{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,#eaf5f4,#f8f3e8);color:var(--ink);min-height:100vh}
+header{background:linear-gradient(120deg,#0b2545,#145da0);color:white;padding:24px 18px 30px;text-align:center;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;width:260px;height:260px;border:2px solid #ffffff20;border-radius:50%;right:-80px;top:-130px}
+.kicker{text-transform:uppercase;letter-spacing:3px;font-size:11px;color:#b9e7df;font-weight:bold}
+h1{margin:9px 0 7px;font-size:clamp(27px,5vw,42px);letter-spacing:.5px}
+header p{margin:0 auto;max-width:680px;color:#e5f4ff;line-height:1.5}
+.wrap{max-width:980px;margin:-15px auto 40px;padding:0 16px;position:relative}
+.panel{background:white;border-radius:20px;box-shadow:0 12px 35px #16324b18;padding:22px;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#f1f7f8;border-radius:14px;padding:12px;text-align:center}
+.stat strong{display:block;font-size:22px;color:var(--blue)}.stat span{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:bold}
+.progress{height:9px;background:#e6edf0;border-radius:20px;overflow:hidden;margin-top:14px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--teal),#8ac926);transition:width .35s}
+.intro{display:flex;gap:16px;align-items:center}.compass{font-size:48px;flex:0 0 auto}.intro h2{margin:0 0 7px;color:var(--navy)}.intro p{margin:0;color:var(--muted);line-height:1.55}
+.missions{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mission{border:2px solid #e3edf0;background:#fbfdfd;border-radius:16px;padding:14px 10px;text-align:center;cursor:pointer;transition:.2s;min-height:135px}
+.mission:hover{transform:translateY(-3px);border-color:var(--teal)}.mission.locked{opacity:.48;cursor:not-allowed;filter:grayscale(.7)}.mission.done{border-color:#79c9a2;background:#effaf4}
+.mission .emoji{font-size:29px}.mission b{display:block;margin:7px 0 4px;font-size:13px;color:var(--navy)}.mission small{color:var(--muted);font-size:11px}
+h2.section{font-size:20px;color:var(--navy);margin:0 0 14px}
+#challenge{display:none}.challenge-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tag{background:#e8f5f3;color:#08796f;border-radius:20px;padding:6px 10px;font-size:11px;font-weight:bold;letter-spacing:.5px}
+.question{font-size:19px;font-weight:bold;line-height:1.45;margin:20px 0 15px;color:var(--navy)}
+.options{display:grid;gap:10px}.option{width:100%;text-align:left;border:2px solid #dce7eb;background:#fff;border-radius:12px;padding:13px 15px;font-size:15px;color:var(--ink);cursor:pointer;transition:.15s}.option:hover:not(:disabled){border-color:var(--teal);background:#f1fbf9}.option:disabled{cursor:default}.option.correct{border-color:var(--green);background:#eaf8f0}.option.wrong{border-color:var(--red);background:#fff0ed}
+.feedback{display:none;margin-top:14px;padding:13px 15px;border-radius:12px;line-height:1.45;font-size:14px}.feedback.show{display:block}.feedback.good{background:#eaf8f0;color:#17623f}.feedback.bad{background:#fff0ed;color:#96372e}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}
+button.primary,button.secondary{border:0;border-radius:11px;padding:12px 18px;font-weight:bold;font-size:14px;cursor:pointer}
+.primary{background:var(--blue);color:white}.primary:hover{background:#0b477d}.secondary{background:#eaf1f4;color:var(--navy)}button:disabled{opacity:.45;cursor:not-allowed}
+.completion{text-align:center;display:none}.completion .trophy{font-size:64px}.completion h2{color:var(--navy)}.completion p{line-height:1.6;color:var(--muted)}
+.footer{text-align:center;font-size:12px;color:var(--muted);padding:5px 0 22px}
+@media(max-width:680px){.missions{grid-template-columns:repeat(2,1fr)}.panel{padding:17px}.intro{align-items:flex-start}.stats{gap:6px}.stat strong{font-size:19px}}
+@media(max-width:390px){.missions{grid-template-columns:1fr 1fr}.mission{min-height:120px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">A language-learning adventure</div>
+  <h1>🧭 THE WORD TRAIL</h1>
+  <p><strong>The Morpheme Adventure</strong> — explore the world of words, solve four missions, and earn your Word Explorer badge!</p>
+</header>
+<main class="wrap">
+  <section class="panel">
+    <div class="stats">
+      <div class="stat"><strong id="score">0</strong><span>Points</span></div>
+      <div class="stat"><strong id="completed">0 / 4</strong><span>Missions</span></div>
+      <div class="stat"><strong id="badge">🌱</strong><span>Your rank</span></div>
+    </div>
+    <div class="progress"><div class="bar" id="progress"></div></div>
+  </section>
+
+  <section class="panel" id="map">
+    <div class="intro">
+      <div class="compass">🗺️</div>
+      <div><h2>Welcome, Word Explorer!</h2><p>Your map has four destinations. Complete each mission to collect points and unlock the next part of the trail. Read the feedback after every answer — it will help you learn.</p></div>
+    </div>
+    <h2 class="section" style="margin-top:22px">Choose your next mission</h2>
+    <div class="missions" id="missionGrid">
+      <button class="mission" data-mission="0"><div class="emoji">🔎</div><b>1. The Word Clue</b><small>Discover morphemes</small></button>
+      <button class="mission locked" data-mission="1" disabled><div class="emoji">🌳</div><b>2. The Root Forest</b><small>Find roots and affixes</small></button>
+      <button class="mission locked" data-mission="2" disabled><div class="emoji">🧩</div><b>3. Build the Word</b><small>Form new words</small></button>
+      <button class="mission locked" data-mission="3" disabled><div class="emoji">🏆</div><b>4. The Final Code</b><small>Analyze word structure</small></button>
+    </div>
+  </section>
+
+  <section class="panel" id="challenge">
+    <div class="challenge-head"><span class="tag" id="missionTag">MISSION 1</span><button class="secondary" id="back">← Back to map</button></div>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+    <div class="actions"><button class="primary" id="next" disabled>Continue mission →</button></div>
+  </section>
+
+  <section class="panel completion" id="completion">
+    <div class="trophy">🏆</div>
+    <h2>Adventure completed!</h2>
+    <p>You have explored morphemes, roots, prefixes, suffixes, and word formation. You are now a <strong>Word Explorer</strong>!</p>
+    <h2 id="finalScore">Your score: 0 / 100</h2>
+    <p id="finalMessage"></p>
+    <button class="primary" id="restart">Play again</button>
+  </section>
+  <div class="footer">THE WORD TRAIL · Learn, explore, and discover how words are built.</div>
+</main>
+<script>
+const missions = [
+ {name:"THE WORD CLUE", questions:[
+  {q:"A morpheme is…",opts:["a group of letters with no meaning","the smallest unit with meaning or grammatical function","a complete paragraph"],a:1,why:"A morpheme is the smallest meaningful unit in a word. It can carry lexical meaning or a grammatical function."},
+  {q:"How many morphemes are in the word BOOK?",opts:["One: BOOK","Two: BOO + K","Three: B + OO + K"],a:0,why:"BOOK has one morpheme. Its parts do not carry separate meanings in this word."},
+  {q:"Which word contains more than one morpheme?",opts:["Tree","Unhappy","Sun"],a:1,why:"UNHAPPY has two morphemes: UN- (not) + HAPPY (the root)."}
+ ]},
+ {name:"THE ROOT FOREST",questions:[
+  {q:"In the word REWRITE, what is the root?",opts:["RE-","WRITE","-ITE"],a:1,why:"WRITE is the root. It carries the central meaning; RE- means 'again'."},
+  {q:"Which item is a prefix?",opts:["-NESS","-ED","UN-"],a:2,why:"UN- is a prefix because it is added to the beginning of a base, as in UNKIND."},
+  {q:"In CARELESS, which part is the suffix?",opts:["CARE","-LESS","CAR-"],a:1,why:"-LESS is a suffix added at the end. It means 'without' or 'lacking'."}
+ ]},
+ {name:"BUILD THE WORD",questions:[
+  {q:"Choose the correct parts to make a word meaning 'not happy'.",opts:["RE- + HAPPY","UN- + HAPPY","HAPPY + -ER"],a:1,why:"UN- + HAPPY makes UNHAPPY. The prefix UN- means 'not'."},
+  {q:"Which combination means 'a person who teaches'?",opts:["TEACH + -ER","TEACH + -ED","UN- + TEACH"],a:0,why:"TEACH + -ER forms TEACHER. Here, -ER is derivational because it creates a noun for a person who teaches."},
+  {q:"What word is formed by PLAY + -ED?",opts:["Player","Played","Replay"],a:1,why:"PLAY + -ED forms PLAYED. The suffix -ED marks the past tense; it is inflectional."}
+ ]},
+ {name:"THE FINAL CODE",questions:[
+  {q:"Choose the correct analysis of UNHAPPINESS.",opts:["UN- + HAPPY + -NESS","UNHAP + PI + NESS","UN- + HAP + -PINESS"],a:0,why:"UNHAPPINESS contains UN- (prefix) + HAPPY (root) + -NESS (suffix). In spelling, the final Y changes to I before -NESS."},
+  {q:"In BOOKS, what is the function of -S?",opts:["It creates a new word class","It marks plural; it is inflectional","It means 'not'"],a:1,why:"The bound morpheme -S marks plural number. It is inflectional because it adds grammatical information."},
+  {q:"Which statement about free morphemes is correct?",opts:["They cannot appear alone","They always come at the end of a word","They can stand alone as words, such as HOUSE or PLAY"],a:2,why:"Free morphemes can occur independently. Bound morphemes, such as UN- and -NESS, must attach to another form."}
+ ]}
+];
+let unlocked=1, currentMission=0, qIndex=0, score=0, completedMissions=new Set(), answered=false, missionPoints=[0,0,0,0];
+const $=id=>document.getElementById(id);
+function rank(){return score>=75?"⭐":score>=40?"🧭":"🌱"}
+function updateStats(){$("score").textContent=score;$("completed").textContent=completedMissions.size+" / 4";$("badge").textContent=rank();$("progress").style.width=(completedMissions.size*25)+"%";}
+function openMission(i){if(i>=unlocked)return;currentMission=i;qIndex=0;$("map").style.display="none";$("completion").style.display="none";$("challenge").style.display="block";renderQuestion();}
+function renderQuestion(){let m=missions[currentMission],q=m.questions[qIndex];answered=false;$("missionTag").textContent="MISSION "+(currentMission+1)+" · "+m.name;$("question").textContent=(qIndex+1)+". "+q.q;$("options").innerHTML="";$("feedback").className="feedback";$("feedback").textContent="";$("next").disabled=true;$("next").textContent=qIndex===m.questions.length-1?"Finish mission →":"Next question →";
+q.opts.forEach((o,i)=>{let b=document.createElement("button");b.className="option";b.textContent=String.fromCharCode(65+i)+". "+o;b.onclick=()=>choose(i,b);$("options").appendChild(b);});}
+function choose(i,button){if(answered)return;answered=true;let q=missions[currentMission].questions[qIndex],buttons=[...$("options").children];buttons.forEach((b,n)=>{b.disabled=true;if(n===q.a)b.classList.add("correct");});let f=$("feedback");if(i===q.a){score+= (currentMission===3?3:3);missionPoints[currentMission]+=3;f.className="feedback show good";f.innerHTML="<strong>Correct! +3 points</strong><br>"+q.why;}else{button.classList.add("wrong");f.className="feedback show bad";f.innerHTML="<strong>Not quite — no points this time.</strong><br>"+q.why+" The correct answer is <strong>"+q.opts[q.a]+"</strong>.";}updateStats();$("next").disabled=false;}
+function finishMission(){completedMissions.add(currentMission);unlocked=Math.max(unlocked,Math.min(4,currentMission+2));updateStats();let cards=[...document.querySelectorAll(".mission")];cards.forEach((c,i)=>{c.disabled=i>=unlocked||completedMissions.has(i);c.classList.toggle("locked",i>=unlocked&&!completedMissions.has(i));c.classList.toggle("done",completedMissions.has(i));if(completedMissions.has(i))c.querySelector("small").textContent="✓ Completed";});$("challenge").style.display="none";if(completedMissions.size===4){$("completion").style.display="block";$("finalScore").textContent="Your score: "+score+" / 36";$("finalMessage").textContent=score>=30?"Outstanding work! You are a Morpheme Master.":score>=21?"Great job! Keep exploring how words are formed.":"Good effort! Replay the adventure to improve your score.";}else{$("map").style.display="block";}}
+$("missionGrid").addEventListener("click",e=>{let b=e.target.closest("[data-mission]");if(b&&!b.disabled)openMission(Number(b.dataset.mission));});
+$("next").onclick=()=>{let total=missions[currentMission].questions.length;if(qIndex<total-1){qIndex++;renderQuestion();}else finishMission();};
+$("back").onclick=()=>{$("challenge").style.display="none";$("map").style.display="block";};
+$("restart").onclick=()=>{score=0;unlocked=1;completedMissions=new Set();missionPoints=[0,0,0,0];document.querySelectorAll(".mission").forEach((c,i)=>{c.disabled=i>0;c.classList.toggle("locked",i>0);c.classList.remove("done");c.querySelector("small").textContent=["Discover morphemes","Find roots and affixes","Form new words","Analyze word structure"][i];});updateStats();$("completion").style.display="none";$("map").style.display="block";};
+updateStats();
+</script>
+</body>
+</html>
